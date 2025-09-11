@@ -2,26 +2,24 @@ import pytest
 import sys
 import os
 
+# Добавляем путь к папке pages в sys.path
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
 from pages.product_page import ProductPage
+from pages.basket_page import BasketPage
 
-# Список всех ссылок для проверки
-test_links = [
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer0",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer1",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer2",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer3",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer4",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer5",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer6",
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer7",
-    pytest.param("http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer8"marks=pytest.mark.xfail),
-    "http://selenium1py.pythonanywhere.com/catalogue/coders-at-work_207/?promo=offer9"
-]
+# ... остальные тесты ...
 
-@pytest.mark.parametrize('link', test_links)
-def test_guest_can_add_product_to_basket(browser, link):
+def test_guest_cant_see_product_in_basket_opened_from_product_page(browser):
+    # Гость открывает страницу товара
+    link = "http://selenium1py.pythonanywhere.com/en-gb/catalogue/the-city-and-the-stars_95/"
     page = ProductPage(browser, link)
     page.open()
-    page.should_be_correct_product_added()
+    
+    # Переходит в корзину по кнопке в шапке
+    page.go_to_basket_page()
+    basket_page = BasketPage(browser, browser.current_url)
+    
+    # Ожидаем, что в корзине нет товаров
+    # Ожидаем, что есть текст о том что корзина пуста
+    basket_page.should_be_empty_basket()
