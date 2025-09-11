@@ -1,6 +1,7 @@
 from selenium.common.exceptions import NoSuchElementException, TimeoutException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.action_chains import ActionChains
 from .locators import BasePageLocators
 
 class BasePage:
@@ -13,12 +14,23 @@ class BasePage:
         self.browser.get(self.url)
     
     def go_to_login_page(self):
-        link = self.browser.find_element(*BasePageLocators.LOGIN_LINK)
-        link.click()
+        self._click_element(*BasePageLocators.LOGIN_LINK)
     
     def go_to_basket_page(self):
-        basket_link = self.browser.find_element(*BasePageLocators.BASKET_LINK)
-        basket_link.click()
+        self._click_element(*BasePageLocators.BASKET_LINK)
+    
+    def _click_element(self, how, what, timeout=10):
+        """Безопасный клик с прокруткой и ожиданием"""
+        try:
+            element = WebDriverWait(self.browser, timeout).until(
+                EC.element_to_be_clickable((how, what))
+            )
+            self.browser.execute_script("arguments[0].scrollIntoView();", element)
+            element.click()
+        except TimeoutException:
+            # Попробуем клик через JavaScript как запасной вариант
+            element = self.browser.find_element(how, what)
+            self.browser.execute_script("arguments[0].click();", element)
     
     def should_be_login_link(self):
         assert self.is_element_present(*BasePageLocators.LOGIN_LINK), "Login link is not presented"

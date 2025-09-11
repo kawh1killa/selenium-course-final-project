@@ -1,12 +1,15 @@
-import pytest
+import pytest  # ДОБАВЬТЕ ЭТУ СТРОКУ В НАЧАЛЕ!
 from selenium import webdriver
-
+from selenium.webdriver.chrome.options import Options
 
 @pytest.fixture(scope="function")
 def browser():
-    print("\nstart browser for test..")
-    browser = webdriver.Chrome()
+    chrome_options = Options()
+    # chrome_options.add_argument("--headless")  # ЗАКОММЕНТИРУЙТЕ ЭТУ СТРОКУ!
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    
+    browser = webdriver.Chrome(options=chrome_options)
     browser.implicitly_wait(5)
     yield browser
-    print("\nquit browser..")
     browser.quit()
